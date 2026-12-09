@@ -403,7 +403,7 @@ def run_suite():
             print(f"        Capítulos/Seções: {res['total_chapters']} | Palavras: {res['total_words']} | Notas: {res['total_footnotes']}")
             results.append(res)
 
-    out_file = "/Volumes/VAULT/Code/kindlefy/benchmark_suite_results.json"
+    out_file = Path(__file__).resolve().parent.parent / "benchmark_suite_results.json"
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 

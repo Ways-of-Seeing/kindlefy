@@ -17,12 +17,25 @@ fn is_port_open(port: u16) -> bool {
     .is_ok()
 }
 
+/// Pasta do motor Python. `KINDLEFY_ENGINE_DIR` tem prioridade; sem ela, usa `engine/`
+/// ao lado de `src-tauri/` no checkout em que o app foi compilado.
+fn engine_dir() -> PathBuf {
+    if let Ok(dir) = std::env::var("KINDLEFY_ENGINE_DIR") {
+        if !dir.is_empty() {
+            return PathBuf::from(dir);
+        }
+    }
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine")
+}
+
 fn find_uv_executable() -> Option<PathBuf> {
-    let candidate_paths = [
-        PathBuf::from("/Users/outis/.local/bin/uv"),
+    let mut candidate_paths = vec![
         PathBuf::from("/opt/homebrew/bin/uv"),
         PathBuf::from("/usr/local/bin/uv"),
     ];
+    if let Ok(home) = std::env::var("HOME") {
+        candidate_paths.insert(0, PathBuf::from(home).join(".local/bin/uv"));
+    }
     for p in candidate_paths {
         if p.exists() {
             return Some(p);
@@ -54,8 +67,8 @@ fn spawn_python_engine() -> Option<Child> {
         return None;
     }
 
-    let engine_dir = Path::new("/Volumes/VAULT/Code/kindlefy/engine");
-    let venv_bin = Path::new("/Volumes/VAULT/Code/kindlefy/engine/.venv/bin/kindlefy-engine");
+    let engine_dir = engine_dir();
+    let venv_bin = engine_dir.join(".venv/bin/kindlefy-engine");
 
     let mut cmd = if venv_bin.exists() {
         let mut c = Command::new(venv_bin);
